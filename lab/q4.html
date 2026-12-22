@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BCT081BCT010</title>
+</head>
+<body>
+  <h2>Registration Form</h2>
+  <form id="myForm" novalidate>
+    <p>Full Name: <input type="text" id="name"></p>
+    <p>Email: <input type="email" id="email"></p>
+    <p>Password: <input type="password" id="password"></p>
+    <p>Confirm Password: <input type="password" id="confirm"></p>
+    <p>Age: <input type="number" id="age"></p>
+    <p><input type="checkbox" id="terms"> I agree to terms & conditions</p>
+    <button>Submit</button>
+  </form>
+  <p id="error" style="color:red"></p>
+
+  <h2>Registered Users</h2>
+  <table border="1">
+    <thead><tr><th>S.N.</th><th>Name</th><th>Email</th><th>Age</th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+  <button id="clear" onclick="clearUsers()" style="display:none">Clear All Users</button>
+
+  <script>
+    document.getElementById("myForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      let name = document.getElementById("name").value.trim();
+      let email = document.getElementById("email").value.trim();
+      let password = document.getElementById("password").value;
+      let confirm = document.getElementById("confirm").value;
+      let age = document.getElementById("age").value;
+      let error = document.getElementById("error");
+      document.getElementById("clear").style.display = "none";
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      let errors = [];
+
+      if (name === "" || email === "" || password === "" || confirm === "" || age === "")
+        errors.push("All fields are required");
+      if (name.length < 3) errors.push("Name must be at least 3 characters");
+      if (!emailPattern.test(email)) errors.push("Enter a valid email");
+      if (password.length < 6) errors.push("Password must be at least 6 characters");
+      if (password !== confirm) errors.push("Passwords do not match");
+      if (Number(age) < 18) errors.push("Age must be 18 or above");
+      if (!document.getElementById("terms").checked) errors.push("You must agree to the terms");
+
+      error.innerHTML = errors.join("<br>");
+      if (errors.length > 0) return;
+
+      let users = getUsers();
+      if (users.some(user => user.email.toLowerCase() === email.toLowerCase())) {
+        error.innerHTML = "User already registered";
+        document.getElementById("clear").style.display = "inline";
+        return;
+      }
+
+      users.push({ name: name, email: email, age: age });
+      localStorage.setItem("users", JSON.stringify(users));
+      showUsers();
+
+      alert("Registration successful!");
+      this.reset();
+    });
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("users")) || [];
+    }
+
+    function showUsers() {
+      let list = document.getElementById("list");
+      list.innerHTML = "";
+      getUsers().forEach((user, i) => {
+        let row = list.insertRow();
+        [i + 1, user.name, user.email, user.age].forEach(value => {
+          row.insertCell().textContent = value;
+        });
+      });
+    }
+
+    function clearUsers() {
+      localStorage.removeItem("users");
+      showUsers();
+      document.getElementById("error").innerHTML = "";
+      document.getElementById("clear").style.display = "none";
+    }
+
+    showUsers();
+  </script>
+</body>
+</html>

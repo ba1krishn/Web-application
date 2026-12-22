@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BCT081BCT010</title>
+</head>
+<body>
+  <p id="demo">Welcome to JavaScript Lab!</p>
+
+  <input type="text" id="newText" placeholder="New Text">
+  <button onclick="changeText()">Change Text</button>
+  <button onclick="changeColor()">Change Color</button>
+
+  <script>
+    function changeText() {
+      document.getElementById("demo").textContent = document.getElementById("newText").value;
+    }
+
+    function changeColor() {
+      let para = document.getElementById("demo");
+      if (para.style.color === "red") {
+        para.style.color = "black";
+      } else {
+        para.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>
